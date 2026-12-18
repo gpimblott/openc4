@@ -33,8 +33,6 @@ export function computeBoundaryNodes(
     return d;
   };
 
-  const maxDepth = Math.max(...boundaries.map(getDepth));
-
   // Sort: inner boundaries (higher depth) first, so outer boundaries can enclose them
   const sortedBoundaries = [...boundaries].sort((a, b) => getDepth(b) - getDepth(a));
 
@@ -85,15 +83,22 @@ export function computeBoundaryNodes(
     }
 
     const depth = getDepth(boundary);
-    const isOuter = depth === 0 && maxDepth > 0;
-    const paddingX = isOuter ? 45 : 35;
-    const paddingBottom = isOuter ? 45 : 35;
-    const paddingTop = isOuter ? 70 : 60;
+    const isRoot = depth === 0;
+    const paddingX = isRoot ? 50 : 40;
+    const paddingBottom = isRoot ? 50 : 40;
+    const paddingTop = isRoot ? 85 : 75;
 
-    const x = minX - paddingX;
-    const y = minY - paddingTop;
-    const width = maxX - minX + paddingX * 2;
+    let x = minX - paddingX;
+    let y = minY - paddingTop;
+    let width = maxX - minX + paddingX * 2;
     const height = maxY - minY + paddingTop + paddingBottom;
+
+    const minBoundaryWidth = isRoot ? 380 : 320;
+    if (width < minBoundaryWidth) {
+      const extraW = minBoundaryWidth - width;
+      x -= extraW / 2;
+      width = minBoundaryWidth;
+    }
 
     // Outer boundary has lower zIndex so it sits behind inner boundary
     const zIndex = -10 + depth;

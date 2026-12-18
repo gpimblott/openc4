@@ -10,26 +10,29 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@casl/ability": "^7.0.1",
-    "@casl/react": "^7.0.1",
+    "@casl/ability": "^7.1.4",
+    "@casl/react": "^7.1.1",
     "@monaco-editor/react": "^4.7.0",
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/dagre": "^0.7.54",
-    "@xyflow/react": "^12.11.6",
+    "@xyflow/react": "^12.12.1",
     "clsx": "^2.1.1",
     "dagre": "^0.8.5",
-    "lucide-react": "^1.40.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "tailwindcss": "^4.3.3"
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@types/node": "^24.13.3",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.1.0",
-    "oxlint": "^1.79.0",
-    "typescript": "~6.0.2",
-    "vite": "^8.2.2"
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  },
+  "overrides": {
+    "dompurify": "^3.5.1"
   }
 }

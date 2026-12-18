@@ -1246,7 +1246,16 @@ export function compileViewToCanvas(ws: Workspace, viewKey?: string | null): Rec
     }
   }
 
+  // Identify elements that act as active boundaries enclosing children in this view
+  const activeBoundaryIds = new Set(
+    boundaries.filter((b) => b.childIds && b.childIds.length > 0).map((b) => b.id)
+  );
+
   for (const eid of visibleElementIds) {
+    // If the element is an active boundary enclosing children, do not duplicate it as a standalone node
+    if (activeBoundaryIds.has(eid)) {
+      continue;
+    }
     const elem = allElements[eid];
     if (!elem) continue;
 
@@ -1536,8 +1545,10 @@ export function compileViewToCanvas(ws: Workspace, viewKey?: string | null): Rec
     }
   } else {
     // Standard views: context, container, component, landscape
+    const nodeIdSet = new Set(nodes.map((n) => n.id));
+
     const findVisibleRepresentative = (elemId: string): string | null => {
-      if (visibleElementIds.has(elemId)) return elemId;
+      if (nodeIdSet.has(elemId)) return elemId;
 
       if (ws.impliedRelationships === false) {
         return null;
@@ -1545,11 +1556,18 @@ export function compileViewToCanvas(ws: Workspace, viewKey?: string | null): Rec
 
       // In container or component views, components roll up to container
       const contId = getContainerId(elemId);
-      if (contId && visibleElementIds.has(contId)) return contId;
+      if (contId && nodeIdSet.has(contId)) return contId;
 
       // Then roll up to software system
       const sysId = getSystemId(elemId);
-      if (sysId && visibleElementIds.has(sysId)) return sysId;
+      if (sysId && nodeIdSet.has(sysId)) return sysId;
+
+      // If elemId is an active boundary (e.g. softwareSystem or container), check if any child is visible in nodeIdSet
+      const bMatch = boundaries.find((b) => b.id === elemId);
+      if (bMatch && bMatch.childIds && bMatch.childIds.length > 0) {
+        const visibleChild = bMatch.childIds.find((cid) => nodeIdSet.has(cid));
+        if (visibleChild) return visibleChild;
+      }
 
       return null;
     };

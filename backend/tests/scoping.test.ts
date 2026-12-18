@@ -172,4 +172,50 @@ describe('C4 View Scoping', () => {
     expect(puml).toContain('Boundary');
     expect(puml).toContain('Monitoring backend');
   });
+
+  it('does not duplicate software systems or containers as standalone nodes when they act as boundaries', () => {
+    const dsl = `
+    workspace "Test Workspace" {
+        model {
+            user = person "User" "A user"
+            system = softwareSystem "Main System" "Description" {
+                app = container "Web App" "Web application" "React" {
+                    ctrl = component "Controller" "Handles requests" "TypeScript"
+                }
+            }
+            user -> system "Uses"
+        }
+        views {
+            container system "ContainerView" {
+                include *
+                include system
+            }
+            component app "ComponentView" {
+                include *
+                include app
+                include system
+            }
+        }
+    }
+    `;
+
+    const testWs = parseDsl(dsl);
+
+    // Container view: Main System is a boundary, NOT a standalone node
+    const cv = compileViewToCanvas(testWs, 'ContainerView');
+    const cvNodeNames = cv.nodes.map((n: any) => n.data.name);
+    expect(cvNodeNames).not.toContain('Main System');
+    expect(cvNodeNames).toContain('Web App');
+    expect(cvNodeNames).toContain('User');
+    expect(cv.boundaries.some((b: any) => b.name === 'Main System')).toBe(true);
+
+    // Component view: Main System & Web App are boundaries, NOT standalone nodes
+    const compV = compileViewToCanvas(testWs, 'ComponentView');
+    const compNodeNames = compV.nodes.map((n: any) => n.data.name);
+    expect(compNodeNames).not.toContain('Main System');
+    expect(compNodeNames).not.toContain('Web App');
+    expect(compNodeNames).toContain('Controller');
+    expect(compV.boundaries.some((b: any) => b.name === 'Web App')).toBe(true);
+    expect(compV.boundaries.some((b: any) => b.name === 'Main System')).toBe(true);
+  });
 });
